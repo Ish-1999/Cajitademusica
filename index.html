@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Para mi amor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#ffdde9;
+      --bg2:#ffcde0;
+      --card:#fff4f7;
+      --text:#412a3e;
+      --accent:#ff5a9e;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    .screen{position:fixed;inset:0;display:grid;place-items:center;transition:opacity .6s ease, visibility .6s ease}
+    .hidden{opacity:0;visibility:hidden}
+    .lock-bg{background: radial-gradient(ellipse at 50% -10%, #fff 0%, var(--bg1) 30%, var(--bg2) 65%, #ffa4cf 100%);}
+    .hearts-bg::before{
+      content:"";position:absolute;inset:0;opacity:.15;pointer-events:none;
+      background:
+        radial-gradient(6px 6px at 16px 16px, #fff 30%, transparent 31%) 0 0/32px 32px,
+        radial-gradient(6px 6px at 0 0, #fff 30%, transparent 31%) 16px 16px/32px 32px;
+      mask: radial-gradient(circle at center, #000 55%, transparent 56%);
+    }
+    .card{position:relative;width:min(560px,92vw);padding:28px;border-radius:28px;
+      background:linear-gradient(180deg,var(--card),#fff);box-shadow:0 20px 60px rgba(255,90,158,.25);text-align:center}
+    .title{font-size:clamp(22px,3.2vw,28px);color:var(--text);margin:0 0 12px;font-weight:700}
+    .subtitle{color:#744f67;font-size:14px;margin:0 0 22px}
+    .padlock{display:grid;place-items:center;margin-inline:auto;margin-bottom:18px;width:170px;height:180px;}
+    .u{position:relative;width:100%;height:100%}
+    .arch{position:absolute;left:50%;top:0;transform:translateX(-50%);width:140px;height:120px;border:14px solid #f6a6c5;border-bottom:none;border-radius:70px 70px 0 0}
+    .body{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:180px;height:120px;border-radius:20px;background:#ffbdd9;box-shadow:inset 0 -10px 0 #ffa4cf}
+    .slots{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;gap:12px}
+    .digit-slot{width:56px;height:68px;border-radius:12px;background:#6c3b4f;color:#fff;display:grid;grid-template-rows:auto 1fr auto;align-items:center;justify-items:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+    .digit{font-size:32px;font-weight:900;letter-spacing:.02em;user-select:none}
+    .btn{appearance:none;border:none;background:transparent;font-weight:700;color:#ffd1e4;cursor:pointer;padding:0;line-height:1;font-size:16px}
+    .btn:active{transform:translateY(1px)}
+    .controls{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px}
+    .unlock{border:none;border-radius:999px;background:var(--accent);color:#fff;padding:12px 20px;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(255,90,158,.4)}
+    .unlock:active{transform:translateY(1px)}
+    .status{margin-top:14px;font-size:14px;color:#8a5b79}
+    /* Love screen */
+    #love{background:#050308;}
+    canvas{position:absolute;inset:0;width:100%;height:100%}
+    .replay{position:absolute;right:16px;bottom:16px;padding:10px 14px;border-radius:999px;border:none;background:#ffffff10;color:#fff;backdrop-filter:blur(6px);cursor:pointer;min-width:44px;z-index:3}
+    .audio-toggle{position:absolute;left:16px;bottom:16px;padding:10px 14px;border-radius:999px;border:none;background:#ffffff10;color:#fff;backdrop-filter:blur(6px);cursor:pointer;min-width:44px;z-index:3}
+    audio{display:none}
+    @media (max-width:420px){
+      .digit-slot{width:50px;height:64px}
+      .padlock{width:150px;height:165px}
+    }
+  </style>
+</head>
+<body>
+  <!-- LOCK SCREEN -->
+  <section id="lock" class="screen lock-bg hearts-bg" aria-label="Candado">
+    <div class="card" role="group" aria-labelledby="t1">
+      <h2 id="t1" class="title">Ingresa nuestra combinación</h2>
+      <p class="subtitle">Pista: son 3 dígitos 😉</p>
+      <div aria-hidden="true" class="padlock">
+        <div class="u">
+          <div class="arch"></div>
+          <div class="body"></div>
+          <div class="slots">
+            <div class="digit-slot" data-index="0">
+              <button class="btn up" aria-label="Incrementar">▲</button>
+              <div class="digit" aria-live="polite">0</div>
+              <button class="btn down" aria-label="Decrementar">▼</button>
+            </div>
+            <div class="digit-slot" data-index="1">
+              <button class="btn up" aria-label="Incrementar">▲</button>
+              <div class="digit" aria-live="polite">0</div>
+              <button class="btn down" aria-label="Decrementar">▼</button>
+            </div>
+            <div class="digit-slot" data-index="2">
+              <button class="btn up" aria-label="Incrementar">▲</button>
+              <div class="digit" aria-live="polite">0</div>
+              <button class="btn down" aria-label="Decrementar">▼</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="unlockBtn" class="unlock">Desbloquear</button>
+      </div>
+      <div id="status" class="status">Ajusta los diales y pulsa «Desbloquear»</div>
+    </div>
+  </section>
+
+  <!-- LOVE / PARTICLES SCREEN -->
+  <section id="love" class="screen hidden" aria-label="Sorpresa">
+    <canvas id="c"></canvas>
+    <audio id="song" src="OLindos.mp3" preload="auto" loop></audio>
+    <button id="audioToggle" class="audio-toggle" title="Música">♪</button>
+    <button id="replay" class="replay" title="Repetir">↻</button>
+  </section>
+
+<script>
+(() => {
+  /* ========= 1) Candado ========= */
+  const correct = [2,1,9];
+  const digits  = [0,0,0];
+  const statusEl = document.getElementById('status');
+
+  // Evita errores de parseo: todo dentro de try, pero no ocultamos errores críticos
+  try {
+    document.querySelectorAll('.digit-slot').forEach(slot => {
+      const i = Number(slot.dataset.index);
+      const digitEl = slot.querySelector('.digit');
+      const set = v => { digits[i] = (v+10)%10; digitEl.textContent = digits[i]; };
+      slot.querySelector('.up').addEventListener('click', () => set(digits[i]+1));
+      slot.querySelector('.down').addEventListener('click', () => set(digits[i]-1));
+    });
+  } catch(e){
+    console.error('Error al iniciar diales:', e);
+  }
+
+  document.getElementById('unlockBtn').addEventListener('click', () => {
+    if (digits.join('') === correct.join('')) {
+      try{ startMusic(); }catch(e){}
+      statusEl.textContent = '¡Nuestro amor! ❤';
+      statusEl.style.color = '#7a375c';
+      setTimeout(revealLove, 800);
+    } else {
+      statusEl.textContent = 'Intenta de nuevo, mi amor';
+      statusEl.style.color = '#a04f77';
+      wobbleCard();
+    }
+  });
+
+  function wobbleCard(){
+    const card = document.querySelector('.card');
+    card.animate([
+      { transform:'translateX(0)' },
+      { transform:'translateX(-8px)' },
+      { transform:'translateX(8px)' },
+      { transform:'translateX(0)' }
+    ], { duration:350, easing:'cubic-bezier(.36,.07,.19,.97)' });
+  }
+
+  function revealLove(){
+    document.getElementById('lock').classList.add('hidden');
+    document.getElementById('love').classList.remove('hidden');
+    startParticles();
+  }
+
+  // Fallback por si el navegador pide interacción extra para audio
+  (function audioGestureFallback(){
+    const once = () => { try{ startMusic(); }catch(e){};
+      document.removeEventListener('pointerdown', once);
+      document.removeEventListener('touchstart', once);
+    };
+    document.addEventListener('pointerdown', once, {once:true});
+    document.addEventListener('touchstart', once, {once:true});
+  })();
+
+  /* ======== 2) Partículas ======== */
+  let canvas, ctx, w, h, dpr;
+  let particles = [];
+  let targets   = [];
+  let state = 'float'; // 'float' -> 'gather'
+  let t0 = 0;
+  let animId;
+  let gatherStart = 0;
+  const joinDuration = 4500; // ms, suave
+
+  function startParticles(){
+    canvas = document.getElementById('c');
+    ctx = canvas.getContext('2d');
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    resize();
+
+    const count = Math.max(2400, Math.min(5200, Math.floor(w*h*0.006))); // más corazones
+    particles = createParticles(count);
+    targets = createTargets();
+
+    setTimeout(() => {
+      state = 'gather';
+      gatherStart = performance.now();
+      for (let i=0;i<particles.length;i++){
+        const tgt = targets[i % targets.length];
+        const p = particles[i];
+        p.bx = tgt.x - w/2;
+        p.by = tgt.y - h/2;
+      }
+    }, 3000);
+
+    t0 = performance.now();
+    loop();
+  }
+
+  function resize(){
+    canvas.width  = Math.floor(canvas.clientWidth * dpr);
+    canvas.height = Math.floor(canvas.clientHeight * dpr);
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener('resize', () => {
+    resize();
+    if (state !== 'float'){
+      targets = createTargets();
+      for (let i=0;i<particles.length;i++){
+        const tgt = targets[i % targets.length];
+        particles[i].bx = tgt.x - w/2;
+        particles[i].by = tgt.y - h/2;
+      }
+    }
+  });
+
+  function randomColor(){
+    const h = Math.random()*360;
+    const s = 70 + Math.random()*20;
+    const l = 50 + Math.random()*10;
+    return `hsl(${h.toFixed(0)} ${s.toFixed(0)}% ${l.toFixed(0)}%)`;
+  }
+
+  function createParticles(n){
+    const arr = new Array(n);
+    for (let i=0;i<n;i++){
+      arr[i] = {
+        x: Math.random()*w,
+        y: Math.random()*h,
+        vx: (Math.random()-0.5)*0.4,
+        vy: (Math.random()-0.5)*0.4,
+        size: 2 + Math.random()*2.0,
+        color: randomColor(),
+        rot: Math.random()*Math.PI*2,
+        rotSpeed: (Math.random()-0.5)*0.01,
+        phase: Math.random()*Math.PI*2,
+        bx:0, by:0
+      };
+    }
+    return arr;
+  }
+
+  function createTargets(){
+    const off = document.createElement('canvas');
+    off.width =  Math.floor((document.getElementById('c').clientWidth) * dpr);
+    off.height = Math.floor((document.getElementById('c').clientHeight) * dpr);
+    const oc = off.getContext('2d');
+    oc.setTransform(dpr,0,0,dpr,0,0);
+    oc.clearRect(0,0,w,h);
+    oc.save();
+    oc.translate(w/2, h/2);
+    const S = Math.min(w,h) * 0.36;
+    oc.lineWidth = Math.max(3, S*0.10);
+    oc.strokeStyle = '#fff';
+    drawHeartPath(oc, 0, 0, S);
+    oc.stroke();
+    oc.restore();
+    const data = oc.getImageData(0,0,off.width,off.height).data;
+    const pts = [];
+    const gap = Math.max(3, Math.floor(Math.min(w,h)/110));
+    for (let y=0;y<off.height;y+=gap*dpr){
+      for (let x=0;x<off.width;x+=gap*dpr){
+        const idx = (y*off.width + x)*4 + 3;
+        if (data[idx] > 150){ pts.push({ x:x/dpr, y:y/dpr }); }
+      }
+    }
+    for (let i=pts.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [pts[i],pts[j]]=[pts[j],pts[i]];
+    }
+    return pts;
+  }
+
+  function drawHeartPath(c, cx, cy, s){
+    c.beginPath();
+    c.moveTo(cx, cy + s*0.28);
+    c.bezierCurveTo(cx - s*1.0, cy - s*0.40, cx - s*0.50, cy - s*1.18, cx, cy - s*0.62);
+    c.bezierCurveTo(cx + s*0.50, cy - s*1.18, cx + s*1.0, cy - s*0.40, cx, cy + s*0.28);
+    c.closePath();
+  }
+
+  function loop(now){
+    animId = requestAnimationFrame(loop);
+    const t = (now||performance.now()) - t0;
+
+    ctx.clearRect(0,0,w,h);
+    const g = ctx.createRadialGradient(w*0.5,h*0.5,Math.min(w,h)*0.05, w*0.5,h*0.5, Math.max(w,h));
+    g.addColorStop(0,'#0a0612'); g.addColorStop(1,'#050308');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+
+    for (let p of particles){
+      if (state === 'float'){
+        p.vx += Math.cos(t*0.0008 + p.phase) * 0.005;
+        p.vy += Math.sin(t*0.0009 + p.phase) * 0.005;
+        p.x += p.vx; p.y += p.vy;
+        p.vx *= 0.995; p.vy *= 0.995;
+        if (p.x < -10) p.x = w+10; if (p.x > w+10) p.x = -10;
+        if (p.y < -10) p.y = h+10; if (p.y > h+10) p.y = -10;
+      } else {
+        const tNow = performance.now();
+        const u = Math.min(1, (tNow - gatherStart) / joinDuration);
+        const ease = u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2; // easeInOutQuad
+        const bpm = 72;
+        const hb  = Math.sin(tNow * (Math.PI*2) * (bpm/60000));
+        const scale = 1 + 0.03 * hb;
+        const cx = w/2, cy = h/2;
+        const orbit = 1.4;
+        const tx = cx + p.bx*scale + Math.cos(t*0.002 + p.phase)*orbit;
+        const ty = cy + p.by*scale + Math.sin(t*0.002 + p.phase)*orbit;
+        const ax = (tx - p.x) * 0.035 * ease;
+        const ay = (ty - p.y) * 0.035 * ease;
+        p.vx = (p.vx + ax) * 0.90;
+        p.vy = (p.vy + ay) * 0.90;
+        p.x += p.vx; p.y += p.vy;
+      }
+      p.rot += p.rotSpeed;
+      drawHeart(p.x, p.y, p.size, p.color, p.rot);
+    }
+  }
+
+  function drawHeart(x,y,s,color,rot){
+    ctx.save();
+    ctx.translate(x,y); ctx.rotate(rot);
+    ctx.fillStyle = color; ctx.beginPath();
+    const k = s;
+    ctx.moveTo(0, k*0.35);
+    ctx.bezierCurveTo(-k*0.9, -k*0.35, -k*0.35, -k*1.1, 0, -k*0.6);
+    ctx.bezierCurveTo(k*0.35, -k*1.1, k*0.9, -k*0.35, 0, k*0.35);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  document.getElementById('replay').addEventListener('click', () => {
+    cancelAnimationFrame(animId);
+    state = 'float';
+    particles.forEach(p => { p.vx = (Math.random()-0.5)*0.4; p.vy = (Math.random()-0.5)*0.4; });
+    setTimeout(() => {
+      state = 'gather';
+      gatherStart = performance.now();
+      for (let i=0;i<particles.length;i++){
+        const tgt = targets[i % targets.length];
+        particles[i].bx = tgt.x - w/2;
+        particles[i].by = tgt.y - h/2;
+      }
+    }, 3000);
+    t0 = performance.now();
+    loop();
+  });
+
+  /* ======== 3) Audio — archivo local (OLindos.mp3) ======== */
+  let isAudioOn = false;
+  function startMusic(){
+    const el = document.getElementById('song');
+    if (!el) return;
+    el.loop = true;
+    el.volume = 0.8;
+    const p = el.play();
+    if (p && p.catch) { p.catch(()=>{}); }
+    isAudioOn = true;
+    updateAudioToggle();
+  }
+  function stopMusic(){
+    const el = document.getElementById('song');
+    if (!el) return;
+    el.pause();
+    isAudioOn = false;
+    updateAudioToggle();
+  }
+  function toggleMusic(){ if (!isAudioOn) startMusic(); else stopMusic(); }
+  function updateAudioToggle(){
+    const btn = document.getElementById('audioToggle');
+    if (btn) btn.textContent = isAudioOn ? '♪' : '🔇';
+  }
+  // Botón ♪/🔇
+  (function bindAudioToggle(){
+    const btn = document.getElementById('audioToggle');
+    if (btn && !btn._bound){
+      btn.addEventListener('click', () => { toggleMusic(); });
+      btn._bound = true;
+    }
+  })();
+})();
+</script>
